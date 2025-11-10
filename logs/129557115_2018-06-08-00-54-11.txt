@@ -1,0 +1,17 @@
+builder: linux64-builder
+slave: worker-linux64-01
+starttime: 2018-06-09T02:10:00
+revision: 7fa23c2
+buildid: 20180609-021000
+builduid: b9999999
+results: FAILURE
+
+02:10:01 INFO - MultiFileLogger online at 20180609 02:10:01
+02:10:02 INFO - Starting unit tests...
+02:10:10 ERROR - Unable to open resource: gpu_driver.dll
+02:10:11 ERROR - Stacktrace: Segmentation fault at memory address 0x0000ff
+02:10:30 ERROR - Test runner crashed unexpectedly
+02:11:00 INFO - Retrying build step...
+02:15:25 ERROR - Timeout while connecting to artifact server
+02:20:50 ERROR - Build aborted after multiple retries
+02:21:00 INFO - Total build duration: 11m

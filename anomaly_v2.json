@@ -1,0 +1,333 @@
+// ce fichier presente les ML jobs definis pour anomaly detection
+#! Elasticsearch built-in security features are not enabled. Without authentication, your cluster could be accessible to anyone. See https://www.elastic.co/guide/en/elasticsearch/reference/7.16/security-minimal-setup.html to enable security.
+{
+  "count" : 4,
+  "jobs" : [
+    {
+      "job_id" : "exit_code_anomaly",
+      "job_type" : "anomaly_detector",
+      "job_version" : "7.16.2",
+      "create_time" : 1762728947856,
+      "model_snapshot_id" : "1762806365",
+      "datafeed_config" : {
+        "datafeed_id" : "datafeed_exit_code_anomaly",
+        "job_id" : "exit_code_anomaly",
+        "query_delay" : "82585ms",
+        "chunking_config" : {
+          "mode" : "auto"
+        },
+        "indices_options" : {
+          "expand_wildcards" : [
+            "open"
+          ],
+          "ignore_unavailable" : false,
+          "allow_no_indices" : true,
+          "ignore_throttled" : true
+        },
+        "query" : {
+          "match_all" : { }
+        },
+        "indices" : [
+          "test_devoir_2_logs"
+        ],
+        "scroll_size" : 1000,
+        "delayed_data_check_config" : {
+          "enabled" : true
+        }
+      },
+      "description" : "Detect unusual or rare exit codes in logs",
+      "analysis_config" : {
+        "bucket_span" : "15m",
+        "detectors" : [
+          {
+            "detector_description" : "rare by exit_code",
+            "function" : "rare",
+            "by_field_name" : "exit_code",
+            "detector_index" : 0
+          }
+        ],
+        "influencers" : [
+          "exit_code",
+          "builder.keyword",
+          "slave.keyword"
+        ]
+      },
+      "analysis_limits" : {
+        "model_memory_limit" : "1024mb",
+        "categorization_examples_limit" : 4
+      },
+      "data_description" : {
+        "time_field" : "@timestamp",
+        "time_format" : "epoch_ms"
+      },
+      "model_plot_config" : {
+        "enabled" : true,
+        "annotations_enabled" : true
+      },
+      "model_snapshot_retention_days" : 10,
+      "daily_model_snapshot_retention_after_days" : 1,
+      "results_index_name" : "shared",
+      "allow_lazy_open" : false
+    },
+    {
+      "job_id" : "firefox_log_patterns",
+      "job_type" : "anomaly_detector",
+      "job_version" : "7.16.2",
+      "create_time" : 1762544978278,
+      "model_snapshot_id" : "1762806370",
+      "custom_settings" : {
+        "created_by" : "categorization-wizard"
+      },
+      "datafeed_config" : {
+        "datafeed_id" : "datafeed-firefox_log_patterns",
+        "job_id" : "firefox_log_patterns",
+        "query_delay" : "111975ms",
+        "chunking_config" : {
+          "mode" : "auto"
+        },
+        "indices_options" : {
+          "expand_wildcards" : [
+            "open"
+          ],
+          "ignore_unavailable" : false,
+          "allow_no_indices" : true,
+          "ignore_throttled" : true
+        },
+        "query" : {
+          "bool" : {
+            "must" : [
+              {
+                "match_all" : { }
+              }
+            ]
+          }
+        },
+        "indices" : [
+          "test_devoir_2_logs*"
+        ],
+        "scroll_size" : 1000,
+        "delayed_data_check_config" : {
+          "enabled" : true
+        }
+      },
+      "description" : "Detect new or rare log messages per builder",
+      "analysis_config" : {
+        "bucket_span" : "15m",
+        "categorization_field_name" : "message",
+        "categorization_analyzer" : {
+          "char_filter" : [
+            "first_line_with_letters"
+          ],
+          "tokenizer" : "ml_standard",
+          "filter" : [
+            {
+              "type" : "stop",
+              "stopwords" : [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday",
+                "Saturday",
+                "Sunday",
+                "Mon",
+                "Tue",
+                "Wed",
+                "Thu",
+                "Fri",
+                "Sat",
+                "Sun",
+                "January",
+                "February",
+                "March",
+                "April",
+                "May",
+                "June",
+                "July",
+                "August",
+                "September",
+                "October",
+                "November",
+                "December",
+                "Jan",
+                "Feb",
+                "Mar",
+                "Apr",
+                "May",
+                "Jun",
+                "Jul",
+                "Aug",
+                "Sep",
+                "Oct",
+                "Nov",
+                "Dec",
+                "GMT",
+                "UTC"
+              ]
+            }
+          ]
+        },
+        "per_partition_categorization" : {
+          "enabled" : true,
+          "stop_on_warn" : false
+        },
+        "detectors" : [
+          {
+            "detector_description" : "count by mlcategory partitionfield=\"builder.keyword\"",
+            "function" : "count",
+            "by_field_name" : "mlcategory",
+            "partition_field_name" : "builder.keyword",
+            "detector_index" : 0
+          }
+        ],
+        "influencers" : [
+          "mlcategory",
+          "builder.keyword"
+        ]
+      },
+      "analysis_limits" : {
+        "model_memory_limit" : "61mb",
+        "categorization_examples_limit" : 4
+      },
+      "data_description" : {
+        "time_field" : "@timestamp",
+        "time_format" : "epoch_ms"
+      },
+      "model_plot_config" : {
+        "enabled" : false,
+        "annotations_enabled" : false
+      },
+      "model_snapshot_retention_days" : 10,
+      "daily_model_snapshot_retention_after_days" : 1,
+      "results_index_name" : "shared",
+      "allow_lazy_open" : false
+    },
+    {
+      "job_id" : "test_devoir_2_logs_error_rate_fixed_v2",
+      "job_type" : "anomaly_detector",
+      "job_version" : "7.16.2",
+      "create_time" : 1762723415561,
+      "model_snapshot_id" : "1762798146",
+      "datafeed_config" : {
+        "datafeed_id" : "datafeed_test_devoir_2_logs_error_rate_fixed_v2",
+        "job_id" : "test_devoir_2_logs_error_rate_fixed_v2",
+        "query_delay" : "112568ms",
+        "chunking_config" : {
+          "mode" : "auto"
+        },
+        "indices_options" : {
+          "expand_wildcards" : [
+            "open"
+          ],
+          "ignore_unavailable" : false,
+          "allow_no_indices" : true,
+          "ignore_throttled" : true
+        },
+        "query" : {
+          "term" : {
+            "is_error.keyword" : "true"
+          }
+        },
+        "indices" : [
+          "test_devoir_2_logs"
+        ],
+        "scroll_size" : 1000,
+        "delayed_data_check_config" : {
+          "enabled" : true
+        }
+      },
+      "description" : "Detect spikes in error logs per builder",
+      "analysis_config" : {
+        "bucket_span" : "15m",
+        "detectors" : [
+          {
+            "detector_description" : "count by \"builder.keyword\"",
+            "function" : "count",
+            "by_field_name" : "builder.keyword",
+            "detector_index" : 0
+          }
+        ],
+        "influencers" : [
+          "builder.keyword",
+          "slave.keyword"
+        ]
+      },
+      "analysis_limits" : {
+        "model_memory_limit" : "1024mb",
+        "categorization_examples_limit" : 4
+      },
+      "data_description" : {
+        "time_field" : "@timestamp",
+        "time_format" : "epoch_ms"
+      },
+      "model_snapshot_retention_days" : 10,
+      "daily_model_snapshot_retention_after_days" : 1,
+      "results_index_name" : "custom-ml-results-error-rate-fixed-v2",
+      "allow_lazy_open" : false
+    },
+    {
+      "job_id" : "test_devoir_2_logs_slow_slaves_v2",
+      "job_type" : "anomaly_detector",
+      "job_version" : "7.16.2",
+      "create_time" : 1762723612847,
+      "model_snapshot_id" : "1762806363",
+      "datafeed_config" : {
+        "datafeed_id" : "datafeed_test_devoir_2_logs_slow_slaves_v2",
+        "job_id" : "test_devoir_2_logs_slow_slaves_v2",
+        "query_delay" : "78001ms",
+        "chunking_config" : {
+          "mode" : "auto"
+        },
+        "indices_options" : {
+          "expand_wildcards" : [
+            "open"
+          ],
+          "ignore_unavailable" : false,
+          "allow_no_indices" : true,
+          "ignore_throttled" : true
+        },
+        "query" : {
+          "exists" : {
+            "field" : "elapsed_time"
+          }
+        },
+        "indices" : [
+          "test_devoir_2_logs"
+        ],
+        "scroll_size" : 1000,
+        "delayed_data_check_config" : {
+          "enabled" : true
+        }
+      },
+      "description" : "Detect anomalies in build duration per slave",
+      "analysis_config" : {
+        "bucket_span" : "15m",
+        "detectors" : [
+          {
+            "detector_description" : "avg(elapsed_time) by \"slave.keyword\"",
+            "function" : "avg",
+            "field_name" : "elapsed_time",
+            "by_field_name" : "slave.keyword",
+            "detector_index" : 0
+          }
+        ],
+        "influencers" : [
+          "slave.keyword",
+          "builder.keyword"
+        ]
+      },
+      "analysis_limits" : {
+        "model_memory_limit" : "1024mb",
+        "categorization_examples_limit" : 4
+      },
+      "data_description" : {
+        "time_field" : "@timestamp",
+        "time_format" : "epoch_ms"
+      },
+      "model_snapshot_retention_days" : 10,
+      "daily_model_snapshot_retention_after_days" : 1,
+      "results_index_name" : "custom-ml-results-slow-slaves-v2",
+      "allow_lazy_open" : false
+    }
+  ]
+}
